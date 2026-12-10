@@ -24,6 +24,7 @@ from ..typing_ex import (
     is_optional,
     is_union,
     resolve_type,
+    resolve_type_alias,
     typeddict_keys,
 )
 from ..types import Annotation
@@ -401,6 +402,8 @@ def from_json_value(
     Returns:
         Any: The deserialized value
     """
+    annotation = resolve_type_alias(annotation)
+
     if is_json_annotation(annotation):
         type_annotation, json_annotation = get_json_annotation(annotation)
         if not isinstance(json_annotation, JSONValue):
