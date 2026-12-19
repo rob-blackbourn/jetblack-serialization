@@ -17,6 +17,7 @@ from ..typing_ex import (
     is_optional,
     is_union,
     resolve_type,
+    resolve_type_alias,
     typeddict_keys,
 )
 from ..utils import is_value_type
@@ -381,6 +382,9 @@ def serialize_typed(
     Args:
         python_obj (Any): The object to serialize
         annotation (Annotation): The objects type annotation
+        config (SerializerConfig | None): Optional serialization configuration.
+            Defaults to None.
+        encode (JSONEncoder | None): Optional JSON encoder. Defaults to None.
 
     Raises:
         TypeError: If the object cannot be serialized
@@ -388,6 +392,8 @@ def serialize_typed(
     Returns:
         str: The JSON string
     """
+    annotation = resolve_type_alias(annotation)
+
     if is_json_annotation(annotation):
         type_annotation, json_annotation = get_json_annotation(annotation)
     else:

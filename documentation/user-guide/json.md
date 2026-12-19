@@ -127,9 +127,6 @@ class ShapeCircle(ShapeBase):
 class ShapeRectangle(ShapeBase):
     width: float
     height: float
-
-
-type Shape = ShapeCircle | ShapeRectangle
 ```
 
 A type selector is given the data that is about to be serialized
@@ -156,6 +153,12 @@ def select_shape_type(
             return ShapeRectangle
         case _:
             raise ValueError(f"Unknown shape type: {data.get(tag)}")
+
+
+type Shape = Annotated[
+    ShapeCircle | ShapeRectangle,
+    JSONValue(type_selector=select_shape_type)
+]
 ```
 
 A type selector can be passed to any of the JSON annotations using the
@@ -166,10 +169,24 @@ The example below uses `JSONValue`.
 ```python
 class Button(TypedDict):
     title: str
-    shape: Annotated[
-        Shape,
-        JSONValue(type_selector=select_shape_type)
-    ]
+    shape: Shape
+```
+
+As using a field to resolve a union is common there is a helper function.
+
+```python
+shape_type_selector = field_type_selector(
+    'type',
+    {
+        'circle': ShapeCircle,
+        'rectangle': ShapeRectangle
+    }
+)
+
+type Shape = Annotated[
+    ShapeCircle | ShapeRectangle,
+    JSONValue(type_selector=shape_type_selector)
+]
 ```
 
 ### Problematic Tag Names
