@@ -1,24 +1,9 @@
-from typing import Annotated, Any, TypedDict
+from typing import Annotated, TypedDict
 
-from jetblack_serialization import (
-    Annotation,
-    FieldValidator,
-    FieldValidatorCallback,
-    SerializerConfig,
-)
+import pytest
+
+from jetblack_serialization import FieldValidator, gt
 from jetblack_serialization.json import serialize_typed, deserialize_typed
-
-
-def gt(x: int) -> FieldValidatorCallback:
-    def validator(
-            key: str,
-            obj: Any,
-            _annotation: Annotation,
-            _is_serializing: bool,
-            _config: SerializerConfig
-    ) -> bool:
-        return key in obj and obj[key] > x
-    return validator
 
 
 class TypeWithFieldValidation(TypedDict):
@@ -26,17 +11,13 @@ class TypeWithFieldValidation(TypedDict):
 
 
 def test_field_validation() -> None:
-    try:
-        original = TypeWithFieldValidation(a=1)
-        text = serialize_typed(original, TypeWithFieldValidation)
-        deserialize_typed(text, TypeWithFieldValidation)
-    except ValueError:
-        assert False, "Should pass validation"
+    # This shouldn't raise.
+    original = TypeWithFieldValidation(a=1)
+    text = serialize_typed(original, TypeWithFieldValidation)
+    deserialize_typed(text, TypeWithFieldValidation)
 
-    try:
+    with pytest.raises(ValueError):
+        # This should raise as 0 is not greater than 0.
         original = TypeWithFieldValidation(a=0)
         text = serialize_typed(original, TypeWithFieldValidation)
         deserialize_typed(text, TypeWithFieldValidation)
-        assert False, "Should fail validation"
-    except ValueError:
-        pass
