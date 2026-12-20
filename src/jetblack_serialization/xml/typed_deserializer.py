@@ -8,7 +8,7 @@ from typing import Any, Iterable, Union, get_args, is_typeddict
 from lxml.etree import _Element  # pylint: disable=no-name-in-module
 
 from ..config import SerializerConfig, DEFAULT_CONFIG
-from ..custom_annotations import get_typed_dict_key_default
+from ..custom_annotations import get_typed_dict_key_default, is_valid_field_value
 from ..types import Annotation
 from ..typing_ex import (
     is_annotated,
@@ -216,6 +216,17 @@ def _to_typed_dict(
             item_xml_annotation,
             config
         )
+
+        if not is_valid_field_value(
+            key,
+            typed_dict,
+            info.annotation,
+            False,
+            config
+        ):
+            raise ValueError(
+                f'Invalid value for field "{key}": {typed_dict[key]}'
+            )
 
     return typed_dict
 

@@ -13,7 +13,7 @@ from typing import (
 )
 
 from ..config import SerializerConfig, DEFAULT_CONFIG
-from ..custom_annotations import get_typed_dict_key_default
+from ..custom_annotations import get_typed_dict_key_default, is_valid_field_value
 from ..typing_ex import (
     get_unannotated,
     is_annotated,
@@ -295,6 +295,18 @@ def _to_typed_dict(
         elif info.is_required:
             raise KeyError(
                 f'Required key "{json_property.tag}" is missing'
+            )
+
+        if not is_valid_field_value(
+                python_key,
+                python_dict,
+                info.annotation,
+                False,
+                config
+        ):
+            raise ValueError(
+                f'Invalid value for key "{json_property.tag}": '
+                f'{python_dict.get(python_key)}'
             )
 
     return python_dict

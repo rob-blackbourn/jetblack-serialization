@@ -8,6 +8,7 @@ from typing import Any, Union, get_args, is_typeddict
 from lxml.etree import Element, _Element, SubElement  # pylint: disable=no-name-in-module
 
 from ..config import SerializerConfig, DEFAULT_CONFIG
+from ..custom_annotations import strip_field_value_annotation
 from ..types import Annotation
 from ..typing_ex import (
     is_annotated,
@@ -172,7 +173,7 @@ def _from_typed_dict(
         if value is not Parameter.empty:
             _from_obj(
                 value,
-                item_type_annotation,
+                strip_field_value_annotation(item_type_annotation),
                 item_xml_annotation,
                 dict_element,
                 config
