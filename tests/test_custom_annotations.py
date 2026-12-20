@@ -4,7 +4,7 @@ import inspect
 
 from typing import Annotated
 
-from jetblack_serialization.custom_annotations import (
+from jetblack_serialization.annotations import (
     SerializationAnnotation,
     is_any_serialization_annotation,
     get_all_serialization_annotations,

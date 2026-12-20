@@ -8,7 +8,7 @@ from typing import Any, Iterable, Union, get_args, is_typeddict
 from lxml.etree import _Element  # pylint: disable=no-name-in-module
 
 from ..config import SerializerConfig, DEFAULT_CONFIG
-from ..custom_annotations import get_typed_dict_key_default, is_valid_field_value
+from ..annotations import get_typed_dict_key_default, is_valid_field_value
 from ..types import Annotation
 from ..typing_ex import (
     is_annotated,

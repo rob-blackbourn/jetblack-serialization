@@ -9,7 +9,7 @@ from .config import (
     ValueDeserializers,
     ValueSerializers,
 )
-from .custom_annotations import (
+from .annotations import (
     DefaultValue,
     DefaultFactory,
     FieldValidator,

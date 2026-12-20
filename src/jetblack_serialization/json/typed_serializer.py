@@ -7,7 +7,7 @@ from types import NoneType
 from typing import Any, Type, Union, cast, get_args, is_typeddict
 
 from ..config import SerializerConfig, DEFAULT_CONFIG
-from ..custom_annotations import strip_field_value_annotation
+from ..annotations import strip_field_value_annotation
 from ..types import Annotation
 from ..typing_ex import (
     is_annotated,

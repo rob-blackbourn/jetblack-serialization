@@ -13,7 +13,7 @@ from typing import (
 )
 
 from ..config import SerializerConfig, DEFAULT_CONFIG
-from ..custom_annotations import get_typed_dict_key_default, is_valid_field_value
+from ..annotations import get_typed_dict_key_default, is_valid_field_value
 from ..typing_ex import (
     get_unannotated,
     is_annotated,
