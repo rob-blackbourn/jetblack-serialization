@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jetblack-serialization"
-version = "4.0.13"
+version = "4.1.0.alpha.0"
 description = "Serialization for JSON, YAML and XML using typing"
 authors = [
   { name="Rob Blackbourn", email="rob.blackbourn@gmail.com" },
