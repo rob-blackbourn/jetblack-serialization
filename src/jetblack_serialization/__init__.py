@@ -1,5 +1,11 @@
 """Serialization"""
 
+from .annotations import (
+    DefaultValue,
+    DefaultFactory,
+    FieldValidator,
+    FieldValidatorCallback,
+)
 from .config import (
     SerializerConfig,
     VALUE_DESERIALIZERS,
@@ -9,10 +15,17 @@ from .config import (
     ValueDeserializers,
     ValueSerializers,
 )
-from .custom_annotations import DefaultValue, DefaultFactory
+from .field_validators import gt, ge, lt, le
 from .types import Annotation
 
 __all__ = [
+    # .annotations
+    'DefaultValue',
+    'DefaultFactory',
+    'FieldValidator',
+    'FieldValidatorCallback',
+
+    # .config
     'SerializerConfig',
     'VALUE_DESERIALIZERS',
     'VALUE_SERIALIZERS',
@@ -20,7 +33,13 @@ __all__ = [
     'ValueSerializer',
     'ValueDeserializers',
     'ValueSerializers',
-    'DefaultValue',
-    'DefaultFactory',
+
+    # .field_validators
+    'gt',
+    'ge',
+    'lt',
+    'le',
+
+    # .types
     'Annotation',
 ]

@@ -3,7 +3,7 @@
 from typing import Any, Callable, cast
 
 from ..config import SerializerConfig
-from ..custom_annotations import (
+from ..annotations import (
     SerializationAnnotation,
     is_any_serialization_annotation,
     get_all_serialization_annotations

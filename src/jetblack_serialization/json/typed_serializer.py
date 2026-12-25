@@ -7,6 +7,7 @@ from types import NoneType
 from typing import Any, Type, Union, cast, get_args, is_typeddict
 
 from ..config import SerializerConfig, DEFAULT_CONFIG
+from ..annotations import strip_field_value_annotation
 from ..types import Annotation
 from ..typing_ex import (
     is_annotated,
@@ -221,7 +222,7 @@ def _from_typed_dict(
         if json_value is not Parameter.empty:
             json_obj[json_property.tag] = from_json_value(
                 json_value,
-                item_annotation,
+                strip_field_value_annotation(item_annotation),
                 json_property,
                 config
             )
