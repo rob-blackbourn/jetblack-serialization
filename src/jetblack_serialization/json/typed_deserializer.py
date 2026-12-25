@@ -277,36 +277,35 @@ def _to_typed_dict(
         )
 
         if json_property.tag in json_obj:
-            python_dict[python_key] = _to_any(
+            python_value = _to_any(
                 json_obj[json_property.tag],
                 item_annotation,
                 json_property,
                 config
             )
         elif default is not Parameter.empty:
-            python_dict[python_key] = _to_any(
+            python_value = _to_any(
                 default,
                 item_annotation,
                 json_property,
                 config
             )
         elif is_optional(item_annotation):
-            python_dict[python_key] = None
+            python_value = None
         elif info.is_required:
             raise KeyError(
                 f'Required key "{json_property.tag}" is missing'
             )
+        else:
+            # There is no value, and none is required; skip this key.
+            continue
 
-        if not is_valid_field_value(
-                python_key,
-                python_dict,
-                info.annotation,
-                False,
-                config
-        ):
+        if is_valid_field_value(python_value, info.annotation):
+            python_dict[python_key] = python_value
+        else:
             raise ValueError(
                 f'Invalid value for key "{json_property.tag}": '
-                f'{python_dict.get(python_key)}'
+                f'{python_value}'
             )
 
     return python_dict

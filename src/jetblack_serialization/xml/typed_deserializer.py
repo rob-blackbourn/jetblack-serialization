@@ -209,7 +209,7 @@ def _to_typed_dict(
         else:
             item_element = element.find('./' + item_xml_annotation.tag)
 
-        typed_dict[key] = _to_obj(
+        python_value = _to_obj(
             item_element,
             default,
             item_type_annotation,
@@ -217,15 +217,11 @@ def _to_typed_dict(
             config
         )
 
-        if not is_valid_field_value(
-            key,
-            typed_dict,
-            info.annotation,
-            False,
-            config
-        ):
+        if is_valid_field_value(python_value, info.annotation):
+            typed_dict[key] = python_value
+        else:
             raise ValueError(
-                f'Invalid value for field "{key}": {typed_dict[key]}'
+                f'Invalid value for field "{key}": {python_value}'
             )
 
     return typed_dict

@@ -2,9 +2,8 @@
 
 from abc import ABCMeta
 from inspect import Signature
-from typing import Any, Callable, Mapping
+from typing import Any, Callable
 
-from .config import SerializerConfig
 from .types import Annotation
 from .typing_ex import is_annotated, get_annotated_type, get_metadata
 
@@ -33,10 +32,7 @@ class DefaultFactory[T](FieldValueAnnotation):
 
 
 # validate(field: Any, obj: Any, annotation: Annotation, is_serializing: bool, config: SerializerConfig) -> bool
-type FieldValidatorCallback = Callable[
-    [str, Mapping[str, Any], Annotation, bool, SerializerConfig],
-    bool
-]
+type FieldValidatorCallback = Callable[[Any], bool]
 
 
 class FieldValidator(FieldValueAnnotation):
@@ -160,17 +156,11 @@ def get_typed_dict_key_default(td: Annotation) -> Any:
     return Signature.empty
 
 
-def is_valid_field_value(
-        key: str,
-        obj: Mapping[str, Any],
-        annotation: Annotation,
-        is_serializing: bool,
-        config: SerializerConfig
-) -> bool:
+def is_valid_field_value(value: Any, annotation: Annotation) -> bool:
     if not is_any_field_validator_annotation(annotation):
         return True
     _, validator = get_field_validator_annotation(annotation)
-    return validator.callback(key, obj, annotation, is_serializing, config)
+    return validator.callback(value)
 
 
 def strip_field_value_annotation(value: Any) -> Any:
