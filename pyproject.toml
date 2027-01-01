@@ -12,12 +12,12 @@ authors = [
 requires-python = ">=3.12"
 classifiers = [
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
 ]
 readme = "README.md"
 keywords = ['serialization', 'JSON', 'XML', 'YAML']
-license = {text = "Apache-2.0"}
+license = "Apache-2.0"
+license-files = ['LICENSE']
 dependencies = [
     "jetblack-iso8601==2.0.0",
 ]
