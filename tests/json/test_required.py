@@ -39,3 +39,22 @@ def test_required_opt_out() -> None:
     opn_out_text = serialize_typed(opt_out_obj, OptOutExample, CONFIG)
     opt_out_roundtrip = deserialize_typed(opn_out_text, OptOutExample, CONFIG)
     assert opt_out_obj == opt_out_roundtrip
+
+
+class AnnotatedExample(TypedDict):
+    name: str
+    type_: NotRequired[Annotated[str, JSONProperty("type")]]
+
+
+def test_annotated_with() -> None:
+    original: AnnotatedExample = {'name': 'foo', 'type_': 'bar'}
+    text = serialize_typed(original, AnnotatedExample, CONFIG)
+    roundtrip = deserialize_typed(text, AnnotatedExample, CONFIG)
+    assert original == roundtrip
+
+
+def test_annotated_without() -> None:
+    original: AnnotatedExample = {'name': 'foo'}
+    text = serialize_typed(original, AnnotatedExample, CONFIG)
+    roundtrip = deserialize_typed(text, AnnotatedExample, CONFIG)
+    assert original == roundtrip

@@ -15,7 +15,7 @@ from .config import (
     ValueDeserializers,
     ValueSerializers,
 )
-from .field_validators import gt, ge, lt, le
+from .field_validators import gt, ge, lt, le, min_length, max_length
 from .types import Annotation
 
 __all__ = [
@@ -39,6 +39,8 @@ __all__ = [
     'ge',
     'lt',
     'le',
+    'min_length',
+    'max_length',
 
     # .types
     'Annotation',

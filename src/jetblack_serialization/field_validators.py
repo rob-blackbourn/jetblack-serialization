@@ -31,3 +31,17 @@ def le(x: int) -> FieldValidatorCallback:
     def validator(value: Any) -> bool:
         return value <= x
     return validator
+
+
+def min_length(x: int) -> FieldValidatorCallback:
+    """Creates a field validator that checks if a field's value is a list with more than x items."""
+    def validator(value: Any) -> bool:
+        return isinstance(value, list) and len(value) > x
+    return validator
+
+
+def max_length(x: int) -> FieldValidatorCallback:
+    """Creates a field validator that checks if a field's value is a list with less than x items."""
+    def validator(value: Any) -> bool:
+        return isinstance(value, list) and len(value) < x
+    return validator
