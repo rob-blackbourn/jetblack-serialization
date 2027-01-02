@@ -147,6 +147,13 @@ def _from_list(
     return parent
 
 
+def _get_field_default(dict_annotation: Annotation, python_key: str) -> Any:
+    default = getattr(dict_annotation, python_key, Parameter.empty)
+    if callable(default):
+        default = Parameter.empty
+    return default
+
+
 def _from_typed_dict(
         obj: dict,
         type_annotation: Annotation,
@@ -159,7 +166,7 @@ def _from_typed_dict(
     typed_dict_keys = typeddict_keys(type_annotation)
     assert typed_dict_keys is not None
     for key, info in typed_dict_keys.items():
-        default = getattr(type_annotation, key, Parameter.empty)
+        default = _get_field_default(type_annotation, key)
         if is_annotated(info.annotation):
             item_type_annotation, item_xml_annotation = get_xml_annotation(
                 info.annotation
