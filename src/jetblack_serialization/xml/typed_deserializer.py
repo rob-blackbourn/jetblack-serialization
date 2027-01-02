@@ -8,7 +8,7 @@ from typing import Any, Iterable, Union, get_args, is_typeddict
 from lxml.etree import _Element  # pylint: disable=no-name-in-module
 
 from ..config import SerializerConfig, DEFAULT_CONFIG
-from ..custom_annotations import get_typed_dict_key_default
+from ..annotations import get_typed_dict_key_default, is_valid_field_value
 from ..types import Annotation
 from ..typing_ex import (
     is_annotated,
@@ -209,13 +209,20 @@ def _to_typed_dict(
         else:
             item_element = element.find('./' + item_xml_annotation.tag)
 
-        typed_dict[key] = _to_obj(
+        python_value = _to_obj(
             item_element,
             default,
             item_type_annotation,
             item_xml_annotation,
             config
         )
+
+        if is_valid_field_value(python_value, info.annotation):
+            typed_dict[key] = python_value
+        else:
+            raise ValueError(
+                f'Invalid value for field "{key}": {python_value}'
+            )
 
     return typed_dict
 

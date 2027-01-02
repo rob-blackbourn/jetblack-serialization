@@ -12,19 +12,52 @@ class SerializationAnnotation(metaclass=ABCMeta):
     """The base serialization annotation class"""
 
 
-class DefaultValue:
+class FieldValueAnnotation(metaclass=ABCMeta):
+    """The base annotation class for feed values"""
+
+
+class DefaultValue(FieldValueAnnotation):
+    """Provide a default value for a field in a TypedDict."""
 
     def __init__(self, value: Any) -> None:
         self.value = value
 
 
-class DefaultFactory[T]:
+class DefaultFactory[T](FieldValueAnnotation):
+    """Provide a factory function to generate a default value for a field in a
+    TypedDict."""
 
     def __init__(self, factory: Callable[[], T]) -> None:
         self.factory = factory
 
 
-def is_any_annotation_of_type(annotation: Annotation, tp: type[Any]) -> bool:
+# validate(field: Any, obj: Any, annotation: Annotation, is_serializing: bool, config: SerializerConfig) -> bool
+type FieldValidatorCallback = Callable[[Any], bool]
+
+
+class FieldValidator(FieldValueAnnotation):
+    """A validator for a TypedDict field."""
+
+    def __init__(
+            self,
+            callback: FieldValidatorCallback
+    ) -> None:
+        self.callback = callback
+
+
+def is_any_annotation_of_type(
+        annotation: Annotation,
+        tp: type[Any] | tuple[type[Any], ...]
+) -> bool:
+    """Determine an an annotation's type is of the given type.
+
+    Args:
+        annotation (Annotation): The annotation to check.
+        tp (type[Any] | tuple[type[Any], ...]): The given type or types.
+
+    Returns:
+        bool: True if the type of the annotations is the same.
+    """
     if not is_annotated(annotation):
         return False
     for item in get_metadata(annotation) or []:
@@ -82,6 +115,10 @@ def is_any_default_factory_annotation(annotation: Annotation) -> bool:
     return is_any_annotation_of_type(annotation, DefaultFactory)
 
 
+def is_any_field_validator_annotation(annotation: Annotation) -> bool:
+    return is_any_annotation_of_type(annotation, FieldValidator)
+
+
 def get_annotation_of_type[T](
         annotation: Annotation,
         annotation_type: type[T]
@@ -103,7 +140,13 @@ def get_default_factory_annotation(
     return get_annotation_of_type(annotation, DefaultFactory)
 
 
-def get_typed_dict_key_default(td) -> Any:
+def get_field_validator_annotation(
+        annotation: Annotation
+) -> tuple[Annotation, FieldValidator]:
+    return get_annotation_of_type(annotation, FieldValidator)
+
+
+def get_typed_dict_key_default(td: Annotation) -> Any:
     if is_any_default_annotation(td):
         _, default = get_default_annotation(td)
         return default.value
@@ -111,3 +154,24 @@ def get_typed_dict_key_default(td) -> Any:
         _, annotation = get_default_factory_annotation(td)
         return annotation.factory()
     return Signature.empty
+
+
+def is_valid_field_value(value: Any, annotation: Annotation) -> bool:
+    if not is_any_field_validator_annotation(annotation):
+        return True
+    _, validator = get_field_validator_annotation(annotation)
+    return validator.callback(value)
+
+
+def strip_field_value_annotation(value: Any) -> Any:
+    """Strip any field value annotations from a value.
+
+    Args:
+        value (Any): The value to strip.
+    Returns:
+        Any: The value with field value annotations stripped.
+    """
+    if is_any_annotation_of_type(value, FieldValueAnnotation):
+        value = get_annotated_type(value)
+        return strip_field_value_annotation(value)
+    return value
