@@ -202,6 +202,13 @@ def _get_annotated_key(
     return _get_json_unannotated_key(python_key, annotation, config)
 
 
+def _get_field_default(dict_annotation: Annotation, python_key: str) -> Any:
+    default = getattr(dict_annotation, python_key, Parameter.empty)
+    if callable(default):
+        default = Parameter.empty
+    return default
+
+
 def _from_typed_dict(
         python_dict: dict,
         dict_annotation: Annotation,
@@ -211,7 +218,7 @@ def _from_typed_dict(
 
     typed_dict_keys = typeddict_keys(dict_annotation)
     for python_key, info in typed_dict_keys.items():
-        default = getattr(dict_annotation, python_key, Parameter.empty)
+        default = _get_field_default(dict_annotation, python_key)
         item_annotation, json_property = _get_annotated_key(
             python_key,
             info.annotation,
